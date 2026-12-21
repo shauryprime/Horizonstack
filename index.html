@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HorizonStack — Learn. Build. Explore. Innovate.</title>
+  <meta name="description" content="HorizonStack — An India-focused platform uniting Computer Science, AI/ML, Space Technology, Maritime Geostrategy, Careers, and Live News for engineering students." />
+  <meta property="og:title" content="HorizonStack — Learn. Build. Explore. Innovate." />
+  <meta property="og:description" content="Explore Space, Master AI/ML & Build Your Tech Career. 4-year interactive Launchpad, Satellite Ground-Track Map, Maritime Chokepoints, Visual AI Labs & Resume Builder." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://horizonstack.vercel.app" />
+  <meta property="og:site_name" content="HorizonStack" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HorizonStack — India's Space, AI/ML & Tech Career Platform" />
+  <meta name="twitter:description" content="4-year student roadmap, satellite & maritime labs, visual AI demos, and honest resume builder — built by Shaury Srivastava." />
+  <meta name="theme-color" content="#0284c7" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -191,10 +201,36 @@
       background: rgba(56, 189, 248, 0.16);
       color: #7dd3fc;
     }
+
+    /* Accent Theme Presets (controlled strictly inside Settings) */
+    html[data-accent="emerald"] .bg-sky-600 { background-color: #059669 !important; }
+    html[data-accent="emerald"] .text-sky-600 { color: #059669 !important; }
+    html[data-accent="emerald"] .accent-sky-600 { accent-color: #059669 !important; }
+    html[data-accent="emerald"] .from-sky-600 { --tw-gradient-from: #059669 !important; }
+    html[data-accent="emerald"] .to-blue-600 { --tw-gradient-to: #0d9488 !important; }
+
+    html[data-accent="violet"] .bg-sky-600 { background-color: #7c3aed !important; }
+    html[data-accent="violet"] .text-sky-600 { color: #7c3aed !important; }
+    html[data-accent="violet"] .accent-sky-600 { accent-color: #7c3aed !important; }
+    html[data-accent="violet"] .from-sky-600 { --tw-gradient-from: #7c3aed !important; }
+    html[data-accent="violet"] .to-blue-600 { --tw-gradient-to: #4f46e5 !important; }
+
+    html[data-accent="amber"] .bg-sky-600 { background-color: #d97706 !important; }
+    html[data-accent="amber"] .text-sky-600 { color: #d97706 !important; }
+    html[data-accent="amber"] .accent-sky-600 { accent-color: #d97706 !important; }
+    html[data-accent="amber"] .from-sky-600 { --tw-gradient-from: #d97706 !important; }
+    html[data-accent="amber"] .to-blue-600 { --tw-gradient-to: #ea580c !important; }
+
+    #hsAnnouncementBar { background: linear-gradient(90deg, #07142b, #0c2b59); color: #f1f5f9; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+  <div id="hsAnnouncementBar" class="hidden w-full px-4 py-2 text-center text-xs font-semibold flex items-center justify-center gap-3 z-[60] relative">
+    <span id="hsAnnouncementText"></span>
+    <button type="button" id="hsAnnouncementClose" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-bold">✕</button>
+  </div>
+
 
   <!-- STICKY FROSTED GLASS HEADER -->
   <header class="glass-nav sticky top-0 z-50">
@@ -1265,6 +1301,68 @@
             <button type="button" id="motionToggleBtn" class="px-4 py-2 rounded-xl surface-card text-sm font-bold">Off</button>
           </div>
 
+          <!-- Accent Color Theme -->
+          <div class="surface-card rounded-2xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-base">Accent Color</h3>
+              <p class="text-sm muted">Choose the primary highlight color across HorizonStack.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-accent-pick="ocean" class="accent-btn px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-sky-600 text-white">Ocean</button>
+              <button type="button" data-accent-pick="emerald" class="accent-btn px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-emerald-600 text-white">Emerald</button>
+              <button type="button" data-accent-pick="violet" class="accent-btn px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-violet-600 text-white">Violet</button>
+              <button type="button" data-accent-pick="amber" class="accent-btn px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-amber-600 text-white">Amber</button>
+            </div>
+          </div>
+
+          <!-- Default Landing Page -->
+          <div class="surface-card rounded-2xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-base">Default Start Page</h3>
+              <p class="text-sm muted">Pick which tab opens automatically when you visit HorizonStack.</p>
+            </div>
+            <select id="defaultPageSelect" class="input-ui rounded-xl px-4 py-2 text-sm font-bold">
+              <option value="home">Home</option>
+              <option value="launchpad">Launchpad</option>
+              <option value="space">Space</option>
+              <option value="maritime">Maritime</option>
+              <option value="ailab">AI Lab</option>
+              <option value="careers">Careers</option>
+              <option value="news">News</option>
+            </select>
+          </div>
+
+          <!-- Backup Export / Import -->
+          <div class="surface-card rounded-2xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-base">Backup &amp; Restore</h3>
+              <p class="text-sm muted">Export your roadmap, skills, and resume as a private JSON file or restore a backup.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" id="exportDataBtn" class="px-4 py-2 rounded-xl surface-card border border-slate-300 text-xs font-bold">Export JSON</button>
+              <label class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+                Import JSON
+                <input type="file" id="importDataInput" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Founder Controls (Visible ONLY to verified Admin) -->
+          <div id="settingsFounderCard" class="hidden rounded-2xl p-7 bg-sky-500/10 border border-sky-500/30 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h3 class="font-bold text-base text-sky-600">Founder Controls (Private Admin)</h3>
+                <p class="text-sm muted">Only you can see this section. Post a top banner preview or open your user stats panel.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 text-xs font-bold">Admin Verified</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="founderBannerInput" placeholder="Write a live announcement (e.g. SIH 2026 registration open!)" class="input-ui flex-1 rounded-xl px-4 py-2.5 text-sm" />
+              <button type="button" id="founderBannerSaveBtn" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0">Show Banner</button>
+              <button type="button" id="founderBannerClearBtn" class="px-4 py-2.5 rounded-xl surface-card border border-slate-300 text-xs font-bold shrink-0">Clear</button>
+            </div>
+          </div>
+
           <!-- Account & Cloud Sync -->
           <div class="surface-card rounded-2xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -1748,6 +1846,7 @@
 
       document.querySelectorAll('[data-mkey]').forEach(cb => {
         cb.addEventListener('change', () => {
+          if (!requireLoginToSave('save your 4-year Launchpad roadmap progress')) { cb.checked = !cb.checked; return; }
           state.checkedMilestones[cb.dataset.mkey] = cb.checked;
           saveState(); updateLpStats(); renderLaunchpad();
         });
@@ -1774,6 +1873,7 @@
       `).join('');
 
       grid.querySelectorAll('[data-sidx]').forEach(rng => rng.addEventListener('input', () => {
+        if (!requireLoginToSave('save your Skill Tracker progress')) { rng.value = state.skills[Number(rng.dataset.sidx)].pct; return; }
         const i = Number(rng.dataset.sidx);
         state.skills[i].pct = Number(rng.value);
         if (state.skills[i].pct >= 90) state.skills[i].status = 'Completed';
@@ -1783,6 +1883,7 @@
         saveState(); updateLpStats(); renderLaunchpad();
       }));
       grid.querySelectorAll('[data-sstatus]').forEach(sel => sel.addEventListener('change', () => {
+        if (!requireLoginToSave('update your Skill Tracker status')) { sel.value = state.skills[Number(sel.dataset.sstatus)].status; return; }
         state.skills[Number(sel.dataset.sstatus)].status = sel.value;
         saveState(); updateLpStats(); renderLaunchpad();
       }));
@@ -1796,6 +1897,7 @@
         </label>
       `).join('');
       document.querySelectorAll('[data-hcheck]').forEach(cb => cb.addEventListener('change', () => {
+        if (!requireLoginToSave('save your Hackathon checklist')) { cb.checked = !cb.checked; return; }
         state.hackChecks[cb.dataset.hcheck] = cb.checked; saveState(); renderLaunchpad();
       }));
 
@@ -1816,6 +1918,7 @@
     }
 
     document.getElementById('saveHackBtn').addEventListener('click', () => {
+      if (!requireLoginToSave('save your Hackathon project brief')) return;
       state.hackDraft = {
         title: document.getElementById('hackTitle').value,
         dataset: document.getElementById('hackDataset').value,
@@ -2302,7 +2405,10 @@
       });
     }
     document.querySelectorAll('.tpl-btn').forEach(b => b.addEventListener('click', () => { state.resumeTpl = b.dataset.tpl; saveState(); renderResumePreview(); }));
-    document.getElementById('printResumeBtn').addEventListener('click', () => window.print());
+    document.getElementById('printResumeBtn').addEventListener('click', () => {
+      if (!requireLoginToSave('download and save your Resume PDF')) return;
+      window.print();
+    });
     document.getElementById('loadSampleResumeBtn').addEventListener('click', () => {
       state.resume = {
         name: 'Shaury Srivastava',
@@ -2430,6 +2536,8 @@
         if (lbl) lbl.textContent = 'Sign In';
         if (sDesc) sDesc.textContent = 'Sign in to sync your Launchpad progress, Skill Tracker, and Resume privately to your own account.';
         if (sBtn) sBtn.textContent = 'Sign In / Sign Up';
+        const fCard = document.getElementById('settingsFounderCard');
+        if (fCard) fCard.classList.add('hidden');
         return;
       }
 
@@ -2444,14 +2552,25 @@
         } catch (e) {}
       }
       const displayName = (currentProfile && currentProfile.full_name) || (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email.split('@')[0];
-      if (lbl) lbl.textContent = displayName.split(' ')[0].slice(0, 12);
+      if (lbl) lbl.textContent = 'Account';
       if (sDesc) sDesc.textContent = `Signed in as ${displayName} (${currentUser.email}). Your progress syncs privately to your account.`;
       if (sBtn) sBtn.textContent = 'Open Account';
+      const fCard = document.getElementById('settingsFounderCard');
+      if (fCard) {
+        if (currentProfile && currentProfile.role === 'admin') fCard.classList.remove('hidden');
+        else fCard.classList.add('hidden');
+      }
       await pullCloudState();
     }
 
-    async function openAuthModal() {
+    async function openAuthModal(promptNote) {
       if (currentUser) {
+        if (sbClient && !currentProfile) {
+          try {
+            const { data } = await sbClient.from('profiles').select('full_name, role').eq('id', currentUser.id).maybeSingle();
+            if (data) currentProfile = data;
+          } catch (e) {}
+        }
         const displayName = (currentProfile && currentProfile.full_name) || currentUser.email.split('@')[0];
         const isAdmin = currentProfile && currentProfile.role === 'admin';
         let adminBlock = '';
@@ -2517,7 +2636,7 @@
       const renderForm = () => {
         openModal(mode === 'signin' ? 'Sign In to HorizonStack' : 'Create Free Student Account', `
           <div class="space-y-5">
-            <p class="text-sm muted">Save your 4-year Launchpad roadmap, Skill Progress, and Resume privately — separate for every student.</p>
+            <p class="text-sm muted">${typeof promptNote === 'string' && promptNote ? `<strong>Sign in required:</strong> Please sign in or create a free account to ${promptNote}.` : 'Save your 4-year Launchpad roadmap, Skill Progress, and Resume privately — separate for every student.'}</p>
             <div class="flex gap-2">
               <button type="button" id="tabSignin" class="flex-1 py-2 rounded-xl text-xs font-bold ${mode === 'signin' ? 'bg-sky-600 text-white' : 'surface-card'}">Sign In</button>
               <button type="button" id="tabSignup" class="flex-1 py-2 rounded-xl text-xs font-bold ${mode === 'signup' ? 'bg-sky-600 text-white' : 'surface-card'}">Create Account</button>
@@ -2581,6 +2700,103 @@
       });
     }
 
+
+    // =====================================================================
+    // STEP 1 UPGRADES: LOGIN-TO-SAVE GATE, ACCENT THEME, BACKUP & FOUNDER BANNER
+    // =====================================================================
+    function requireLoginToSave(reason) {
+      if (currentUser) return true;
+      openAuthModal(reason);
+      return false;
+    }
+
+    function applyAccent(name) {
+      const val = ['ocean', 'emerald', 'violet', 'amber'].includes(name) ? name : 'ocean';
+      if (val === 'ocean') document.documentElement.removeAttribute('data-accent');
+      else document.documentElement.setAttribute('data-accent', val);
+      state.accentTheme = val;
+    }
+
+    function applyAnnouncement() {
+      const bar = document.getElementById('hsAnnouncementBar');
+      const txt = document.getElementById('hsAnnouncementText');
+      const inp = document.getElementById('founderBannerInput');
+      if (!bar || !txt) return;
+      const msg = (state.announcementText || '').trim();
+      if (inp) inp.value = msg;
+      if (msg) { txt.textContent = msg; bar.classList.remove('hidden'); }
+      else { bar.classList.add('hidden'); }
+    }
+
+    document.querySelectorAll('[data-accent-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyAccent(btn.dataset.accentPick);
+        saveState();
+      });
+    });
+
+    const defPageSel = document.getElementById('defaultPageSelect');
+    if (defPageSel) {
+      defPageSel.value = state.defaultPage || 'home';
+      defPageSel.addEventListener('change', () => {
+        state.defaultPage = defPageSel.value;
+        saveState();
+      });
+    }
+
+    const expBtn = document.getElementById('exportDataBtn');
+    if (expBtn) {
+      expBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'horizonstack-backup.json';
+        a.click(); URL.revokeObjectURL(url);
+      });
+    }
+
+    const impInp = document.getElementById('importDataInput');
+    if (impInp) {
+      impInp.addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(r.result);
+            if (parsed && typeof parsed === 'object') {
+              state = Object.assign({}, state, parsed);
+              saveState(); applyPreferences(); applyAccent(state.accentTheme); applyAnnouncement();
+              renderLaunchpad(); syncResumeInputs(); renderResumePreview();
+              alert('✅ Backup restored successfully!');
+            }
+          } catch (err) { alert('Invalid backup JSON file.'); }
+        };
+        r.readAsText(f);
+      });
+    }
+
+    const fbSave = document.getElementById('founderBannerSaveBtn');
+    const fbClear = document.getElementById('founderBannerClearBtn');
+    const fbClose = document.getElementById('hsAnnouncementClose');
+    if (fbSave) fbSave.addEventListener('click', () => {
+      state.announcementText = (document.getElementById('founderBannerInput').value || '').trim();
+      saveState(); applyAnnouncement();
+    });
+    if (fbClear) fbClear.addEventListener('click', () => {
+      state.announcementText = '';
+      saveState(); applyAnnouncement();
+    });
+    if (fbClose) fbClose.addEventListener('click', () => {
+      document.getElementById('hsAnnouncementBar').classList.add('hidden');
+    });
+
+    // Apply saved accent & banner & optional default page on startup
+    applyAccent(state.accentTheme || 'ocean');
+    applyAnnouncement();
+    if (state.defaultPage && state.defaultPage !== 'home' && typeof showView === 'function') {
+      showView(state.defaultPage);
+    }
   </script>
 </body>
 </html>
