@@ -547,42 +547,71 @@
           <p class="text-sm text-ash max-w-md">Six deep, full-length interactive workspaces tailored for learning real-world aerospace, defence, maritime, and AI engineering.</p>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="space">
-            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-red-400">01 // Space Lab</div>
-            <h3 class="font-display font-bold text-xl text-white mt-2">Ground Track &amp; Satellites</h3>
-            <p class="text-sm text-ash mt-2">Interactive world map visualizer, LEO vs GEO vs SSO guide, 6 distinct defence satellites &amp; rocket comparison analytics.</p>
-            <div class="font-mono text-xs text-white mt-5">Explore Space →</div>
+        <div class="space-y-8">
+          <!-- STEP 01: LEARN -->
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="px-2.5 py-1 rounded-full bg-red-500/15 border border-red-500/35 font-mono text-[10px] uppercase tracking-[0.2em] text-red-300">Step 01 · Learn</span>
+              <span class="font-mono text-[11px] text-ash">Pick any domain to start</span>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="space">
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-red-400">01 // Space Lab</div>
+                <h3 class="font-display font-bold text-xl text-white mt-2">Ground Track &amp; Satellites</h3>
+                <p class="text-sm text-ash mt-2">Interactive world map visualizer, LEO vs GEO vs SSO guide, 6 distinct defence satellites &amp; rocket comparison analytics.</p>
+                <div class="font-mono text-xs text-white mt-5">Explore Space →</div>
+              </div>
+              <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="maritime">
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-400">02 // Maritime</div>
+                <h3 class="font-display font-bold text-xl text-white mt-2">Chokepoints &amp; IOR Map</h3>
+                <p class="text-sm text-ash mt-2">Live Leaflet map across Hormuz, Malacca, Bab-el-Mandeb, Lombok &amp; Suez with energy transit and naval overwatch briefs.</p>
+                <div class="font-mono text-xs text-white mt-5">Explore Maritime →</div>
+              </div>
+              <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="defence">
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-red-400">03 // Defence Tech</div>
+                <h3 class="font-display font-bold text-xl text-white mt-2">Indian Strategic Arsenal</h3>
+                <p class="text-sm text-ash mt-2">Dedicated deep dives on Fighter Jets, Missiles, Aircraft Carriers, Destroyers, Submarines, MBTs &amp; Radar Sweep Simulator.</p>
+                <div class="font-mono text-xs text-white mt-5">Explore Defence →</div>
+              </div>
+            </div>
           </div>
-          <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="maritime">
-            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-400">02 // Maritime</div>
-            <h3 class="font-display font-bold text-xl text-white mt-2">Chokepoints &amp; IOR Map</h3>
-            <p class="text-sm text-ash mt-2">Live Leaflet map across Hormuz, Malacca, Bab-el-Mandeb, Lombok &amp; Suez with energy transit and naval overwatch briefs.</p>
-            <div class="font-mono text-xs text-white mt-5">Explore Maritime →</div>
+
+          <!-- STEP 02 & 03: EXPERIMENT & TEST -->
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <span class="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/35 font-mono text-[10px] uppercase tracking-[0.2em] text-purple-300">Step 02 · Experiment</span>
+                <span class="font-mono text-[11px] text-ash">Hands-on simulation</span>
+              </div>
+              <div class="glass rounded-2xl p-6 cursor-pointer h-[calc(100%-2.5rem)]" data-tab="ailab">
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-purple-400">04 // AI Lab</div>
+                <h3 class="font-display font-bold text-xl text-white mt-2">Vision &amp; Neural Labs</h3>
+                <p class="text-sm text-ash mt-2">Upload your own image for live Sobel / Sharpen / Blur convolution and tune weights inside a real-time neural network.</p>
+                <div class="font-mono text-xs text-white mt-5">Open AI Lab →</div>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 font-mono text-[10px] uppercase tracking-[0.2em] text-amber-300">Step 03 · Test</span>
+                <span class="font-mono text-[11px] text-ash">Check your mastery</span>
+              </div>
+              <div class="glass rounded-2xl p-6 cursor-pointer h-[calc(100%-2.5rem)]" data-tab="quiz">
+                <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-400">05 // Quiz Arena</div>
+                <h3 class="font-display font-bold text-xl text-white mt-2">16-Question Intel Challenge</h3>
+                <p class="text-sm text-ash mt-2">Topic filters, instant explanations, difficulty tags, streak tracking &amp; end-of-round score review saved privately.</p>
+                <div class="font-mono text-xs text-white mt-5">Start Quiz →</div>
+              </div>
+            </div>
           </div>
-          <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="defence">
-            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-red-400">03 // Defence Tech</div>
-            <h3 class="font-display font-bold text-xl text-white mt-2">Indian Strategic Arsenal</h3>
-            <p class="text-sm text-ash mt-2">Dedicated deep dives on Fighter Jets, Missiles, Aircraft Carriers, Destroyers, Submarines, MBTs &amp; Radar Sweep Simulator.</p>
-            <div class="font-mono text-xs text-white mt-5">Explore Defence →</div>
-          </div>
-          <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="ailab">
-            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-purple-400">04 // AI Lab</div>
-            <h3 class="font-display font-bold text-xl text-white mt-2">Vision &amp; Neural Labs</h3>
-            <p class="text-sm text-ash mt-2">Upload your own image for live Sobel / Sharpen / Blur convolution and tune weights inside a real-time neural network.</p>
-            <div class="font-mono text-xs text-white mt-5">Open AI Lab →</div>
-          </div>
-          <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="quiz">
-            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-400">05 // Quiz Arena</div>
-            <h3 class="font-display font-bold text-xl text-white mt-2">20-Question Intel Challenge</h3>
-            <p class="text-sm text-ash mt-2">Topic filters, instant explanations, difficulty tags, streak tracking &amp; end-of-round score review saved privately.</p>
-            <div class="font-mono text-xs text-white mt-5">Start Quiz →</div>
-          </div>
-          <div class="glass rounded-2xl p-6 cursor-pointer" data-tab="news">
-            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-400">06 // News Briefs</div>
-            <h3 class="font-display font-bold text-xl text-white mt-2">Verified Strategic Updates</h3>
-            <p class="text-sm text-ash mt-2">Filterable briefings covering Rafale-M, MiG-21 retirement, LVM3 launches, T-72 upgrades, and Cartosat-3 ISR.</p>
-            <div class="font-mono text-xs text-white mt-5">Read Briefs →</div>
+
+          <!-- SECONDARY FEED: NEWS -->
+          <div class="glass rounded-2xl p-6 cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-sky-500/20" data-tab="news">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-400">06 // Latest Updates · News Briefs</div>
+              <h3 class="font-display font-bold text-xl text-white mt-1.5">Verified Strategic Updates</h3>
+              <p class="text-sm text-ash mt-1">Filterable briefings covering Rafale-M, MiG-21 retirement, ISRO missions, and live curated aerospace &amp; defence RSS feeds.</p>
+            </div>
+            <div class="font-mono text-xs text-sky-300 whitespace-nowrap shrink-0">Read Briefings →</div>
           </div>
         </div>
       </section>
@@ -610,7 +639,7 @@
               Building HorizonStack to connect Computer Science, AI/ML innovation, Defence Tech, and real-world Space &amp; Geospatial learning for curious Indian engineering students.
             </p>
             <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-4">
-              <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="btn-social-linkedin px-6 py-2.5 rounded-xl bg-[#0A66C2] hover:bg-[#08529C] text-white font-display font-semibold text-sm flex items-center gap-2 transition">
+              <a href="https://www.linkedin.com/in/shaury-srivastava-808583415/" target="_blank" rel="noopener noreferrer" class="btn-social-linkedin px-6 py-2.5 rounded-xl bg-[#0A66C2] hover:bg-[#08529C] text-white font-display font-semibold text-sm flex items-center gap-2 transition">
                 <span>in</span><span>LinkedIn</span>
               </a>
               <a href="https://github.com/shauryprime/Horizonstack" target="_blank" rel="noopener noreferrer" class="btn-social-github px-6 py-2.5 rounded-xl bg-[#18141E] hover:bg-[#241E2E] border border-white/25 text-white font-display font-semibold text-sm flex items-center gap-2 transition">
@@ -639,7 +668,7 @@
             <button type="button" class="faq-toggle w-full p-5 text-left flex items-center justify-between font-display font-bold text-base text-white cursor-pointer">
               <span>Is there any scam, fake certificate, or hidden payment trap here?</span><span class="faq-icon font-mono text-red-400">+</span>
             </button>
-            <div class="faq-body hidden px-5 pb-5 text-sm text-ash leading-relaxed">Zero scams, zero fake awards, zero paid traps. Every interactive lab, quiz, orbital visualizer, and defence reference sheet is freely explorable.</div>
+            <div class="faq-body hidden px-5 pb-5 text-sm text-ash leading-relaxed">Completely free and educational. Every interactive lab, quiz, orbital visualizer, and defence reference sheet is freely explorable.</div>
           </div>
           <div class="glass rounded-2xl overflow-hidden">
             <button type="button" class="faq-toggle w-full p-5 text-left flex items-center justify-between font-display font-bold text-base text-white cursor-pointer">
@@ -675,7 +704,7 @@
 
           <div class="grid md:grid-cols-3 gap-6">
             <div class="glass rounded-2xl p-6 space-y-2 border-t-4 border-t-emerald-400">
-              <h3 class="font-display font-bold text-lg text-white">Zero Scam &amp; Zero Data Selling</h3>
+              <h3 class="font-display font-bold text-lg text-white">No Scam &amp; Zero Data Selling</h3>
               <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">We never sell user emails, never run misleading ads, and never fabricate military or government endorsements. Quiz streaks and preferences remain private to your account or local browser.</p>
             </div>
             <div class="glass rounded-2xl p-6 space-y-2 border-t-4 border-t-sky-400">
@@ -1257,7 +1286,7 @@
         <div class="text-center space-y-3">
           <div class="font-mono text-[11px] uppercase tracking-[0.26em] text-red-400">Section 05 // Knowledge Quiz Arena</div>
           <h1 class="font-display font-bold text-3xl sm:text-5xl text-white">Test Your <span class="accent-text">Intel</span></h1>
-          <p class="text-ash text-sm sm:text-base max-w-xl mx-auto">16 curated questions across Space, Defence, AI/ML &amp; Maritime. Scores &amp; streaks save privately in your browser (Supabase-ready).</p>
+          <p class="text-ash text-sm sm:text-base max-w-xl mx-auto">16 curated questions across Space, Defence, AI/ML &amp; Maritime. Scores &amp; streaks save automatically to your account.</p>
         </div>
 
         <div class="flex flex-wrap justify-center items-center gap-2">
@@ -1322,7 +1351,7 @@
             <div>
               <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-amber-400">Live Arena Rankings</div>
               <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Top 10 Leaderboard (Email ID)</h2>
-              <p class="text-xs text-ash mt-1">Sign in with your email to save XP points and rank among the top 10 players. Syncs with <code class="text-sky-400">public.quiz_leaderboard</code> when Supabase is connected.</p>
+              <p class="text-xs text-ash mt-1">Sign in with your email to save XP points and rank among the top 10 players. Updated live from completed quiz runs.</p>
             </div>
             <button type="button" id="lb-signin-btn" class="cta-red px-5 py-2.5 rounded-full font-display text-xs uppercase tracking-[0.12em] font-semibold text-white shrink-0">Sign In to Rank</button>
           </div>
@@ -1366,7 +1395,7 @@
   <footer class="border-t border-white/10 bg-[#050811] mt-16">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center space-y-6">
       <div class="flex items-center justify-center gap-4">
-        <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 flex items-center justify-center text-white font-display font-bold text-sm transition">in</a>
+        <a href="https://www.linkedin.com/in/shaury-srivastava-808583415/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 flex items-center justify-center text-white font-display font-bold text-sm transition">in</a>
         <a href="https://github.com/shauryprime/Horizonstack" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 flex items-center justify-center text-white transition">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
         </a>
@@ -1404,7 +1433,7 @@
         <button id="close-trust-modal-x" type="button" class="pill-btn w-8 h-8 rounded-full text-white">✕</button>
       </div>
       <p class="text-sm text-ash leading-relaxed">
-        <strong class="text-white">No Scam · No Misinformation · 100% Educational:</strong> HorizonStack does <strong>not</strong> sell fake courses, collect payments, publish clickbait rumours, or represent any government or military body. Every specification, orbit guide, and news link comes from transparent public agencies.
+        <strong class="text-white">Open Sources · 100% Educational:</strong> HorizonStack does <strong>not</strong> sell fake courses, collect payments, publish clickbait rumours, or represent any government or military body. Every specification, orbit guide, and news link comes from transparent public agencies.
       </p>
       <div class="grid grid-cols-2 gap-2.5 font-mono text-[11px]">
         <div class="rounded-xl bg-black/50 border border-white/10 p-3"><span class="text-amber-300">Space Sources:</span><div class="text-white mt-0.5">ISRO · NASA · ESA · CelesTrak</div></div>
@@ -1485,7 +1514,7 @@
   <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-md w-full p-6 space-y-5 border border-red-500/35">
       <div class="flex items-center justify-between"><h3 class="font-display font-bold text-xl uppercase text-white">Account</h3><button id="close-account-modal" type="button" class="pill-btn w-8 h-8 rounded-full text-white">✕</button></div>
-      <p class="text-sm text-ash leading-relaxed">Sign in with your email to appear on the <strong class="text-white">Quiz Arena Top 10 Leaderboard</strong>. Production auth runs on <strong class="text-white">Supabase (ap-south-1)</strong> with Email + Google OAuth (<span class="text-emerald-400">In production</span>).</p>
+      <p class="text-sm text-ash leading-relaxed">Sign in with your email to appear on the <strong class="text-white">Quiz Arena Top 10 Leaderboard</strong>. Sign in securely with Email Magic Link or Google.</p>
       <div id="sb-conn-badge" class="font-mono text-[10.5px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-500/35 text-emerald-300 inline-flex items-center gap-2">● Supabase Live Ready</div>
       <div id="acct-signed-out-form" class="space-y-3">
         <button id="acct-google-btn" type="button" class="w-full pill-btn py-2.5 rounded-full font-display text-xs uppercase tracking-[0.1em] font-semibold text-white flex items-center justify-center gap-2">
@@ -2649,7 +2678,7 @@
       'Frequently Asked Questions': 'अक्सर पूछे जाने वाले सवाल (FAQ)',
       'Transparency & Policy': 'पारदर्शिता और नीति',
       'Privacy Policy & Open Data Ethics': 'गोपनीयता नीति और ओपन डेटा नैतिकता',
-      'Zero Scam & Zero Data Selling': 'शून्य स्कैम और डेटा न बेचने की गारंटी',
+      'No Scam & Zero Data Selling': 'कोई स्कैम नहीं · डेटा नहीं बेचा जाता',
       'Verified Public Sources': 'सत्यापित सार्वजनिक स्रोत',
       'Responsible Educational Scope': 'ज़िम्मेदार शैक्षिक दायरा',
       'View Transparency Card': 'पारदर्शिता कार्ड देखें',
