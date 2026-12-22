@@ -1486,6 +1486,31 @@
       </div>
       <div id="acct-signed-in-panel" class="hidden space-y-3">
         <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/35 p-3 font-mono text-xs text-emerald-300">Active Email: <strong id="acct-active-email" class="text-white"></strong></div>
+
+        <!-- FOUNDER-ONLY ADMIN PANEL (visible only for shaurysrivastava78@gmail.com) -->
+        <div id="founder-admin-panel" class="hidden rounded-2xl bg-amber-950/25 border border-amber-400/45 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10.5px] uppercase tracking-[0.18em] text-amber-300 font-bold">👑 Founder Admin Panel</span>
+            <button id="founder-refresh-stats" type="button" class="pill-btn px-2.5 py-1 rounded-full font-mono text-[9.5px] uppercase text-white">↻ Refresh</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 font-mono text-center">
+            <div class="rounded-xl bg-black/50 border border-white/10 p-2">
+              <div id="fa-users-count" class="text-lg font-bold text-emerald-400">—</div>
+              <div class="text-[9px] uppercase text-ash">Users</div>
+            </div>
+            <div class="rounded-xl bg-black/50 border border-white/10 p-2">
+              <div id="fa-lb-count" class="text-lg font-bold text-sky-400">—</div>
+              <div class="text-[9px] uppercase text-ash">Quiz Players</div>
+            </div>
+            <div class="rounded-xl bg-black/50 border border-white/10 p-2">
+              <div id="fa-ann-count" class="text-lg font-bold text-amber-300">—</div>
+              <div class="text-[9px] uppercase text-ash">Notices</div>
+            </div>
+          </div>
+          <div id="fa-recent-users" class="max-h-32 overflow-y-auto space-y-1 font-mono text-[10.5px] text-gray-200"></div>
+          <button id="fa-open-ann-btn" type="button" class="w-full pill-btn py-2 rounded-xl font-mono text-[10.5px] uppercase text-amber-300 border-amber-400/40">📢 Open Announcement Manager</button>
+        </div>
+
         <button id="acct-signout-btn" type="button" class="w-full pill-btn py-2 rounded-full font-mono text-xs uppercase text-red-400">Sign Out</button>
       </div>
       <div class="rounded-xl bg-black/50 border border-white/10 p-4 font-mono text-xs space-y-1.5">
@@ -1545,6 +1570,40 @@
       } catch (e) {}
     }
 
+    const FOUNDER_EMAIL = 'shaurysrivastava78@gmail.com';
+    async function logSignedInUser(email) {
+      if (!sb || !email) return;
+      try {
+        await sb.from('site_users').upsert({ email: email.toLowerCase(), last_login: new Date().toISOString() }, { onConflict: 'email' });
+      } catch (e) {}
+    }
+    async function loadFounderStats() {
+      const panel = document.getElementById('founder-admin-panel');
+      if (!panel) return;
+      const isFounder = currentUserEmail && currentUserEmail.toLowerCase() === FOUNDER_EMAIL;
+      panel.classList.toggle('hidden', !isFounder);
+      if (!isFounder || !sb) return;
+      try {
+        const [uRes, lbRes, aRes] = await Promise.all([
+          sb.from('site_users').select('email, last_login').order('last_login', { ascending: false }).limit(50),
+          sb.from('quiz_leaderboard').select('email, xp').order('xp', { ascending: false }).limit(50),
+          sb.from('announcements').select('id', { count: 'exact', head: true })
+        ]);
+        const uCount = (uRes.data && uRes.data.length) ? uRes.data.length : 0;
+        const lbCount = (lbRes.data && lbRes.data.length) ? lbRes.data.length : 0;
+        const aCount = typeof aRes.count === 'number' ? aRes.count : 0;
+        document.getElementById('fa-users-count').textContent = uRes.error ? 'SQL?' : String(uCount);
+        document.getElementById('fa-lb-count').textContent = lbRes.error ? 'SQL?' : String(lbCount);
+        document.getElementById('fa-ann-count').textContent = aRes.error ? '—' : String(aCount);
+        const listEl = document.getElementById('fa-recent-users');
+        if (listEl) {
+          const rows = (uRes.data && uRes.data.length) ? uRes.data.map(r => `<div class="flex justify-between px-2 py-1 rounded bg-black/40 border border-white/5"><span class="truncate text-white">${r.email}</span><span class="text-ash shrink-0 ml-2">${(r.last_login || '').slice(0,10)}</span></div>`).join('') :
+            ((lbRes.data && lbRes.data.length) ? lbRes.data.map(r => `<div class="flex justify-between px-2 py-1 rounded bg-black/40 border border-white/5"><span class="truncate text-white">${r.email}</span><span class="text-amber-300 shrink-0 ml-2">${r.xp} XP</span></div>`).join('') : '<div class="text-ash text-center py-1">No logged-in users yet.</div>');
+          listEl.innerHTML = rows;
+        }
+      } catch (e) {}
+    }
+
     async function syncSupabaseSession() {
       const badge = document.getElementById('sb-conn-badge');
       if (!sb) { if (badge) badge.textContent = '● Offline / Local Mode'; return; }
@@ -1553,6 +1612,7 @@
         if (session && session.user && session.user.email) {
           currentUserEmail = session.user.email;
           try { localStorage.setItem('hs_user_email', currentUserEmail); } catch (e) {}
+          logSignedInUser(currentUserEmail);
         }
         if (badge) badge.textContent = '● Supabase Live Connected';
         sb.auth.onAuthStateChange((_ev, sess) => {
@@ -1839,6 +1899,7 @@
         if (inP) inP.classList.add('hidden');
       }
       renderLeaderboard();
+      loadFounderStats();
     }
     try { quizBest = parseInt(localStorage.getItem('hs_quiz_best') || '0', 10) || 0; } catch (e) {}
 
@@ -2775,6 +2836,13 @@
       document.getElementById('open-account-btn').addEventListener('click', () => document.getElementById('account-modal').classList.remove('hidden'));
       
       document.getElementById('close-account-modal').addEventListener('click', () => document.getElementById('account-modal').classList.add('hidden'));
+      const faRef = document.getElementById('founder-refresh-stats');
+      if (faRef) faRef.addEventListener('click', loadFounderStats);
+      const faAnn = document.getElementById('fa-open-ann-btn');
+      if (faAnn) faAnn.addEventListener('click', () => {
+        document.getElementById('account-modal').classList.add('hidden');
+        document.getElementById('settings-modal').classList.remove('hidden');
+      });
       document.getElementById('lang-en-btn').addEventListener('click', () => applyLang('en'));
       document.getElementById('lang-hi-btn').addEventListener('click', () => applyLang('hi'));
       document.getElementById('accent-red-btn').addEventListener('click', () => { document.body.classList.remove('accent-cyan'); document.getElementById('accent-red-btn').classList.add('active'); document.getElementById('accent-cyan-btn').classList.remove('active'); });
