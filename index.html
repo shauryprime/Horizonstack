@@ -1619,6 +1619,7 @@
           if (sess && sess.user && sess.user.email) {
             currentUserEmail = sess.user.email;
             try { localStorage.setItem('hs_user_email', currentUserEmail); } catch (e) {}
+            logSignedInUser(currentUserEmail);
             syncAccountUI();
             fetchLiveLeaderboard();
           }
