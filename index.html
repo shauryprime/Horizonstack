@@ -188,6 +188,17 @@
     /* Strategic Ecosystem Marquee Band */
     .ecosystem-band { background: linear-gradient(180deg, #0E070C 0%, #17060A 50%, #080609 100%); }
     body.light-mode .ecosystem-band { background: linear-gradient(180deg, #EEF3FB 0%, #F8FAFC 50%, #EEF3FB 100%) !important; border-color: rgba(15,23,42,0.08) !important; }
+    /* Full-Tab Atmospheric Backdrop (Visible top-to-bottom on Space, Maritime, Defence, AI Lab, Quiz & News) */
+    #tab-global-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.35s ease; }
+    #tab-global-bg.show { opacity: 1; }
+    #tab-global-bg img { width: 100%; height: 100%; object-fit: cover; opacity: 0.38; filter: contrast(1.06) saturate(1.12); transition: opacity 0.35s ease; }
+    body.light-mode #tab-global-bg img { opacity: 0.26; filter: contrast(1.08) saturate(1.10); }
+    #tab-global-bg-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,6,9,0.72) 0%, rgba(8,6,9,0.62) 50%, rgba(8,6,9,0.82) 100%); }
+    body.light-mode #tab-global-bg-overlay { background: linear-gradient(180deg, rgba(244,247,252,0.76) 0%, rgba(244,247,252,0.68) 50%, rgba(244,247,252,0.84) 100%); }
+    main, footer { position: relative; z-index: 1; }
+    /* Eliminate duplicate overlapping section banners on tabs that use #tab-global-bg */
+    #space-bg-img, #defence-bg-img, #ailab-bg-img { display: none !important; }
+    #view-space .hero-backdrop-overlay, #view-defence .hero-backdrop-overlay, #view-ailab .hero-backdrop-overlay { background: transparent !important; }
     /* Privacy Policy Backdrop (Bolder Rafale in BOTH modes) */
     #privacy-bg-img { opacity: 0.56 !important; object-position: center 42%; filter: contrast(1.08) saturate(1.12); }
     .privacy-policy-overlay { background: linear-gradient(180deg, rgba(8,6,9,0.58) 0%, rgba(8,6,9,0.40) 48%, rgba(5,8,17,0.84) 100%); }
@@ -284,6 +295,8 @@
   </style>
 </head>
 <body class="grid-bg min-h-screen flex flex-col">
+  <!-- Full-Tab Atmospheric Background Layer (Changes per tab, runs edge-to-edge top-to-bottom) -->
+  <div id="tab-global-bg" aria-hidden="true"><img id="tab-global-bg-img" src="" alt="" /><div id="tab-global-bg-overlay"></div></div>
 
   <!-- ==================== HEADER (Preserved Single-Line + Mobile SVG Drawer) ==================== -->
   <header class="glass-nav sticky top-0 z-50">
@@ -315,8 +328,8 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-2">
-        <button id="header-theme-btn" type="button" class="pill-btn px-3 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.08em] text-white flex items-center gap-1.5" title="Switch Light / Dark Mode">
-          <span id="header-theme-icon">☀</span><span class="font-semibold" id="header-theme-label">Light</span>
+        <button id="header-theme-btn" type="button" class="pill-btn w-9 h-9 rounded-full text-sm text-white flex items-center justify-center shrink-0" title="Switch Light / Dark Mode" aria-label="Switch Light / Dark Mode">
+          <span id="header-theme-icon">☀</span>
         </button>
         <button id="open-account-btn" type="button" class="pill-btn px-3.5 py-2 rounded-full font-display text-xs font-semibold text-white flex items-center gap-1.5">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
@@ -1556,17 +1569,24 @@
       if (!sb) return;
       try {
         const { data, error } = await sb.from('quiz_leaderboard').select('email, xp, best_streak').order('xp', { ascending: false }).limit(10);
-        if (error || !Array.isArray(data) || !data.length) return;
-        const mapped = data.map(r => ({ email: r.email, xp: Number(r.xp) || 0, best: Number(r.best_streak) || 0 }));
-        saveLeaderboard(mapped);
-        renderLeaderboard();
+        if (error) { console.warn('Leaderboard read error:', error.message); return; }
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped = data.map(r => ({ email: r.email, xp: Number(r.xp) || 0, best: Number(r.best_streak) || 0 }));
+          saveLeaderboard(mapped);
+          renderLeaderboard();
+        }
       } catch (e) {}
     }
 
     async function pushScoreToSupabase(email, xp, best) {
       if (!sb || !email) return;
       try {
-        await sb.from('quiz_leaderboard').upsert({ email: email.toLowerCase(), xp, best_streak: best, updated_at: new Date().toISOString() }, { onConflict: 'email' });
+        const { error } = await sb.from('quiz_leaderboard').upsert(
+          { email: email.toLowerCase(), xp: Number(xp) || 0, best_streak: Number(best) || 0, updated_at: new Date().toISOString() },
+          { onConflict: 'email' }
+        );
+        if (error) { console.warn('Leaderboard upsert error:', error.message); }
+        else { fetchLiveLeaderboard(); loadFounderStats(); }
       } catch (e) {}
     }
 
@@ -1597,8 +1617,10 @@
         document.getElementById('fa-ann-count').textContent = aRes.error ? '—' : String(aCount);
         const listEl = document.getElementById('fa-recent-users');
         if (listEl) {
-          const rows = (uRes.data && uRes.data.length) ? uRes.data.map(r => `<div class="flex justify-between px-2 py-1 rounded bg-black/40 border border-white/5"><span class="truncate text-white">${r.email}</span><span class="text-ash shrink-0 ml-2">${(r.last_login || '').slice(0,10)}</span></div>`).join('') :
-            ((lbRes.data && lbRes.data.length) ? lbRes.data.map(r => `<div class="flex justify-between px-2 py-1 rounded bg-black/40 border border-white/5"><span class="truncate text-white">${r.email}</span><span class="text-amber-300 shrink-0 ml-2">${r.xp} XP</span></div>`).join('') : '<div class="text-ash text-center py-1">No logged-in users yet.</div>');
+          const errMsg = (uRes.error && uRes.error.message) || (lbRes.error && lbRes.error.message) || '';
+          const rows = errMsg ? `<div class="text-red-300 bg-red-950/30 border border-red-500/30 rounded p-2 text-[10px] break-all">${errMsg}</div>` :
+            ((uRes.data && uRes.data.length) ? uRes.data.map(r => `<div class="flex justify-between px-2 py-1 rounded bg-black/40 border border-white/5"><span class="truncate text-white">${r.email}</span><span class="text-ash shrink-0 ml-2">${(r.last_login || '').slice(0,10)}</span></div>`).join('') :
+            ((lbRes.data && lbRes.data.length) ? lbRes.data.map(r => `<div class="flex justify-between px-2 py-1 rounded bg-black/40 border border-white/5"><span class="truncate text-white">${r.email}</span><span class="text-amber-300 shrink-0 ml-2">${r.xp} XP</span></div>`).join('') : '<div class="text-ash text-center py-1">No logged-in users yet.</div>'));
           listEl.innerHTML = rows;
         }
       } catch (e) {}
@@ -1902,7 +1924,7 @@
       renderLeaderboard();
       loadFounderStats();
     }
-    try { quizBest = parseInt(localStorage.getItem('hs_quiz_best') || '0', 10) || 0; } catch (e) {}
+    try { quizBest = parseInt(localStorage.getItem('hs_quiz_best') || '0', 10) || 0; quizXP = parseInt(localStorage.getItem('hs_quiz_xp') || '0', 10) || 0; } catch (e) {}
 
     // ==================== REAL 3D EARTH (STRICTLY IN HOME HERO) ====================
     function initRealEarth() {
@@ -2314,11 +2336,11 @@
     // ==================== QUIZ & NEWS ====================
     function loadQuizPool(cat = 'All') {
       quizPool = cat === 'All' ? [...QUIZ_BANK] : QUIZ_BANK.filter(q => q.cat === cat);
-      quizIdx = 0; quizScore = 0; quizStreak = 0; quizXP = 0; quizLives = quizMode === 'sudden' ? 1 : 3; quiz5050Left = 2; quizSkipLeft = 1;
+      quizIdx = 0; quizScore = 0; quizStreak = 0; quizLives = quizMode === 'sudden' ? 1 : 3; quiz5050Left = 2; quizSkipLeft = 1;
       document.getElementById('quiz-body').classList.remove('hidden');
       document.getElementById('quiz-summary').classList.add('hidden');
       document.getElementById('quiz-score').textContent = '0';
-      const xpEl = document.getElementById('quiz-xp'); if (xpEl) xpEl.textContent = '0';
+      const xpEl = document.getElementById('quiz-xp'); if (xpEl) xpEl.textContent = String(quizXP);
       const lvEl = document.getElementById('quiz-lives'); if (lvEl) lvEl.textContent = '❤️'.repeat(quizLives) + '🖤'.repeat((quizMode === 'sudden' ? 1 : 3) - quizLives);
       const skEl = document.getElementById('quiz-skip-left'); if (skEl) skEl.textContent = '1';
       const cb = document.getElementById('quiz-combo-badge'); if (cb) cb.classList.add('hidden');
@@ -2345,7 +2367,7 @@
           quizScore++; quizStreak++;
           const timeBonus = Math.max(0, (typeof quizTimeLeft === 'number' ? quizTimeLeft : 10) * 5);
           const gained = (100 + timeBonus + (quizStreak * 20)) * mult;
-          quizXP += gained;
+          quizXP += gained; try { localStorage.setItem('hs_quiz_xp', String(quizXP)); } catch (e) {}
           playQuizSfx('ok');
           showFloatXP(`+${gained} XP${mult > 1 ? ' 🔥' + mult + '×' : ''}`);
           if (quizStreak >= 2) spawnConfetti(22);
@@ -2365,7 +2387,7 @@
         const xpEl = document.getElementById('quiz-xp'); if (xpEl) xpEl.textContent = String(quizXP);
         const lvEl = document.getElementById('quiz-lives'); if (lvEl) lvEl.textContent = '❤️'.repeat(quizLives) + '🖤'.repeat(3 - quizLives);
         document.getElementById('quiz-best').textContent = String(quizBest);
-        document.getElementById('acct-best').textContent = String(quizBest);
+        document.getElementById('acct-best').textContent = String(quizBest); const _ax = document.getElementById('acct-xp'); if (_ax) _ax.textContent = String(quizXP);
         const axEl = document.getElementById('acct-xp'); if (axEl) axEl.textContent = String(quizXP);
         updateQuizRank();
         const fb = document.getElementById('quiz-feedback');
@@ -2375,14 +2397,43 @@
       }));
     }
 
+    function pickNewsImg(title = '', cat = '') {
+      const s = (title + ' ' + cat).toLowerCase();
+      if (s.includes('rafale') || s.includes('scalp')) return IMG.rafale;
+      if (s.includes('tejas') || s.includes('amca')) return IMG.tejas;
+      if (s.includes('su-30') || s.includes('sukhoi') || s.includes('air force') || s.includes('fighter')) return IMG.su30mki;
+      if (s.includes('vikrant') || s.includes('carrier')) return IMG.ins_vikrant;
+      if (s.includes('navy') || s.includes('submarine') || s.includes('scorpene') || s.includes('warship') || s.includes('maritime') || s.includes('destroyer')) return IMG.destroyer;
+      if (s.includes('tank') || s.includes('army') || s.includes('arjun') || s.includes('zorawar')) return IMG.tank_mbt;
+      if (s.includes('pinaka') || s.includes('artillery')) return IMG.pinaka;
+      if (s.includes('akash') || s.includes('sam')) return IMG.akash;
+      if (s.includes('brahmos') || s.includes('missile') || s.includes('hypersonic') || s.includes('agni')) return IMG.brahmos;
+      if (s.includes('cartosat') || s.includes('optical')) return IMG.cartosat3;
+      if (s.includes('risat') || s.includes('sar') || s.includes('radar')) return IMG.risat2b;
+      if (s.includes('gsat')) return IMG.gsat7;
+      if (s.includes('emisat')) return IMG.emisat;
+      if (s.includes('nasa') || s.includes('spacex') || s.includes('starship') || s.includes('falcon') || s.includes('isro') || s.includes('launch') || s.includes('rocket') || s.includes('lvm3') || s.includes('pslv')) return IMG.launch_hero;
+      return IMG.sentinel1;
+    }
+
     function renderNews(cat = 'All') {
       const grid = document.getElementById('news-grid'); if (!grid) return;
       const list = NEWS_BRIEFS.filter(n => cat === 'All' || n.cat === cat);
       grid.innerHTML = list.map(n => `
-        <article class="glass rounded-2xl p-6 space-y-3 flex flex-col justify-between">
-          <div class="space-y-2.5"><div class="flex justify-between font-mono text-[10px] uppercase"><span class="text-red-400">${n.tag}</span><span class="text-ash">${n.date}</span></div>
-            <h3 class="font-display font-bold text-lg text-white leading-snug">${n.title}</h3><p class="text-sm text-ash leading-relaxed">${n.body}</p></div>
-          <div class="pt-3 border-t border-white/10 font-mono text-[10px] uppercase text-ash">Verified Public Brief</div>
+        <article class="glass rounded-2xl overflow-hidden flex flex-col justify-between">
+          <div class="card-img-wrap h-44 w-full relative">
+            <img src="${pickNewsImg(n.title, n.cat || n.tag)}" alt="${n.title}" class="w-full h-full object-cover" />
+            <div class="card-img-vignette"></div>
+            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15 font-mono text-[9.5px] uppercase text-red-300">${n.tag}</span>
+            <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/75 font-mono text-[9.5px] text-white">${n.date}</span>
+          </div>
+          <div class="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
+            <div class="space-y-2">
+              <h3 class="font-display font-bold text-lg text-white leading-snug">${n.title}</h3>
+              <p class="text-sm text-ash leading-relaxed">${n.body}</p>
+            </div>
+            <div class="pt-3 mt-2 border-t border-white/10 font-mono text-[10px] uppercase text-ash">Verified Public Brief</div>
+          </div>
         </article>
       `).join('');
     }
@@ -2404,6 +2455,24 @@
       document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
       // mobile nav is always visible
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      const tbg = document.getElementById('tab-global-bg');
+      const timg = document.getElementById('tab-global-bg-img');
+      const tabBgMap = {
+        space: IMG.launch_hero,
+        maritime: IMG.destroyer,
+        defence: IMG.ins_vikrant,
+        ailab: IMG.sat_vision,
+        quiz: IMG.rafale,
+        news: IMG.sentinel1
+      };
+      if (tbg && timg) {
+        if (tabBgMap[tab]) {
+          timg.src = tabBgMap[tab];
+          tbg.classList.add('show');
+        } else {
+          tbg.classList.remove('show');
+        }
+      }
       if (tab === 'space') { initSpaceMap(); renderRocketChart(); }
       if (tab === 'maritime') { initMaritimeMap(); renderChokepoints(); renderMaritimeChart(); }
       if (tab === 'defence') { startRadarLoop(); }
@@ -2499,10 +2568,18 @@
           grid.innerHTML = combined.map(it => {
             const d = it.pubDate ? it.pubDate.slice(0, 10) : 'Live';
             const bc = it.badge.includes('NASA') ? 'text-sky-400' : 'text-emerald-400';
-            return `<article class="glass rounded-2xl p-6 space-y-3 flex flex-col justify-between">
-              <div class="space-y-2"><div class="flex justify-between font-mono text-[10px] uppercase"><span class="${bc}">${it.badge}</span><span class="text-ash">${d}</span></div>
-                <h3 class="font-display font-bold text-base text-white leading-snug">${it.title}</h3></div>
-              <a href="${it.link}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-sky-400 hover:underline pt-3 border-t border-white/10">Read Full Story ↗</a>
+            const photo = (it.thumbnail && /^https:\/\//.test(it.thumbnail)) ? it.thumbnail : pickNewsImg(it.title, it.badge);
+            return `<article class="glass rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div class="card-img-wrap h-44 w-full relative">
+                <img src="${photo}" alt="${it.title}" onerror="this.onerror=null;this.src=pickNewsImg('${it.badge}','');" class="w-full h-full object-cover" />
+                <div class="card-img-vignette"></div>
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15 font-mono text-[9.5px] uppercase ${bc}">${it.badge}</span>
+                <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/75 font-mono text-[9.5px] text-white">${d}</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+                <h3 class="font-display font-bold text-base text-white leading-snug">${it.title}</h3>
+                <a href="${it.link}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-sky-400 hover:underline pt-3 border-t border-white/10">Read Full Story ↗</a>
+              </div>
             </article>`;
           }).join('');
           if (st) st.textContent = '● Live: India + NASA/SpaceX';
@@ -2779,7 +2856,7 @@
         document.querySelectorAll('[data-wfilter]').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderWeaponsDir(btn.dataset.wfilter);
       }));
       document.getElementById('refresh-live-news-btn').addEventListener('click', fetchLiveNews);
-      document.getElementById('acct-best').textContent = String(quizBest);
+      document.getElementById('acct-best').textContent = String(quizBest); const _ax = document.getElementById('acct-xp'); if (_ax) _ax.textContent = String(quizXP);
 
       const sideNav = document.getElementById('mobile-side-nav');
       const sideBg = document.getElementById('mobile-side-backdrop');
@@ -2855,7 +2932,7 @@
         document.getElementById('mode-dark-btn').classList.toggle('active', !isLight);
         document.getElementById('mode-light-btn').classList.toggle('active', isLight);
         document.getElementById('header-theme-icon').textContent = isLight ? '☾' : '☀';
-        document.getElementById('header-theme-label').textContent = isLight ? 'Dark' : 'Light';
+        const _htl = document.getElementById('header-theme-label'); if (_htl) _htl.textContent = isLight ? 'Dark' : 'Light';
         try { localStorage.setItem('hs_theme_mode', isLight ? 'light' : 'dark'); } catch (e) {}
       }
       document.getElementById('header-theme-btn').addEventListener('click', () => setThemeMode(!document.body.classList.contains('light-mode')));
